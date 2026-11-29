@@ -1,0 +1,83 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Account is already configured",
+      "reauth_successful": "Re-authentication was successful"
+    },
+    "error": {
+      "auth_failed": "Authentication failed. Check username and password.",
+      "cannot_connect": "Failed to connect",
+      "invalid_url": "Invalid URL",
+      "no_meters": "Signed in, but no meters were returned for this account."
+    },
+    "step": {
+      "user": {
+        "title": "Infometric Panorama",
+        "description": "Enter your Infometric Panorama homepage and credentials.",
+        "data": {
+          "url": "URL",
+          "username": "Username",
+          "password": "Password",
+          "name": "Name"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Infometric",
+        "description": "Password for {username} at {url} is no longer valid. Enter a new password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Infometric options",
+        "description": "How often Home Assistant should poll Infometric for new readings.",
+        "data": {
+          "scan_interval": "Update interval"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "energy_total": {
+        "name": "Energy total"
+      },
+      "energy_monthly_average": {
+        "name": "Energy monthly average"
+      },
+      "energy_monthly_prognosis": {
+        "name": "Energy monthly prognosis"
+      },
+      "hotwater_total": {
+        "name": "Hot water total"
+      },
+      "hotwater_monthly_average": {
+        "name": "Hot water monthly average"
+      },
+      "hotwater_monthly_prognosis": {
+        "name": "Hot water monthly prognosis"
+      },
+      "coldwater_total": {
+        "name": "Cold water total"
+      },
+      "coldwater_monthly_average": {
+        "name": "Cold water monthly average"
+      },
+      "coldwater_monthly_prognosis": {
+        "name": "Cold water monthly prognosis"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Authentication with Infometric failed"
+    },
+    "update_failed": {
+      "message": "Error communicating with Infometric: {error}"
+    }
+  }
+}

@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.5] - 2026-11-29
+
+### Added
+- Dedicated `coordinator.py` using `entry.runtime_data` (Home Assistant best practice).
+- Options flow to configure the poll interval (15 minutes–24 hours).
+- Reauthentication flow when credentials stop working.
+- Config entry `unique_id` based on username + URL.
+- Entity name translations (English + Swedish) via `has_entity_name`.
+- Automatic migration of pre-0.0.3 entity unique IDs (`{UnitId}-{Name}_…` → `{UnitId}_…`).
+- Unit tests for the API client, URL helpers, and meter mapping.
+
+### Changed
+- Totals use `SensorStateClass.TOTAL_INCREASING` for Energy dashboard compatibility.
+- Sensors are grouped under a stable device keyed by the config entry unique id.
+- Config flow validates that the account returns at least one meter.
+- API client no longer retries authentication in an infinite loop.
+
+### Fixed
+- Diagnostics now read the live coordinator from `entry.runtime_data` (previously looked up entry config dicts and never found meter data).
+
 ## [0.0.4] - 2025-10-29
 
 ### Added

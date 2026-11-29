@@ -1,11 +1,11 @@
 {
   "domain": "infometric",
   "name": "Infometric Panorama",
-  "codeowners": ["@sillymoi", "@AndersMarkoff"],
+  "codeowners": ["@sillymoi", "@AndersMarkoff", "@spiddeer"],
   "config_flow": true,
-  "documentation": "https://github.com/sillymoi/homeassistant-infometric",
+  "documentation": "https://github.com/spiddeer/homeassistant-infometric",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/sillymoi/homeassistant-infometric/issues",
   "requirements": [],
-  "version": "0.0.4"
+  "version": "0.0.5"
 }

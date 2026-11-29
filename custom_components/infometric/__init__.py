@@ -1,37 +1,85 @@
-"""Support for Infometric AB Panorama website datasource as an Energy Meter."""
-import logging
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.typing import ConfigType
-from homeassistant.config_entries import ConfigEntry
+"""Support for Infometric AB Panorama as Home Assistant sensors."""
 
-from .const import DOMAIN
+from __future__ import annotations
+
+import logging
+
+from homeassistant.const import CONF_URL, CONF_USERNAME, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.helpers import entity_registry as er
+
+from .const import DOMAIN, METER_GROUPS, PLATFORMS, SENSOR_COUNTERS
+from .coordinator import InfometricConfigEntry, async_create_coordinator
+from .infometric import InfometricAuthError, InfometricException
+from .models import InfometricData
+from .util import entry_unique_id
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = ["sensor"]
 
-
-async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Setup the component."""
-    return True
-
-
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: InfometricConfigEntry) -> bool:
     """Set up Infometric from a config entry."""
-    hass.data.setdefault(DOMAIN, {})
-    hass_data = dict(entry.data)
-    hass.data[DOMAIN][entry.entry_id] = hass_data
+    if not entry.unique_id:
+        hass.config_entries.async_update_entry(
+            entry,
+            unique_id=entry_unique_id(
+                entry.data[CONF_URL], entry.data[CONF_USERNAME]
+            ),
+        )
 
+    try:
+        coordinator = await async_create_coordinator(hass, entry)
+    except InfometricAuthError as err:
+        raise ConfigEntryAuthFailed("Authentication failed") from err
+    except InfometricException as err:
+        raise ConfigEntryNotReady(f"Unable to connect to Infometric: {err}") from err
+
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+
+    await _async_migrate_unique_ids(hass, entry, coordinator.data)
+
+    entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: InfometricConfigEntry) -> bool:
     """Unload a config entry."""
-    result = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if result and DOMAIN in hass.data:
-        hass.data[DOMAIN].pop(entry.entry_id, None)
-        if not hass.data[DOMAIN]:
-            hass.data.pop(DOMAIN)
-    return result
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_reload_entry(hass: HomeAssistant, entry: InfometricConfigEntry) -> None:
+    """Reload the config entry when options change."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def _async_migrate_unique_ids(
+    hass: HomeAssistant, entry: InfometricConfigEntry, data: InfometricData
+) -> None:
+    """Migrate pre-0.0.3 unique IDs that included the meter name."""
+    registry = er.async_get(hass)
+
+    for group in METER_GROUPS:
+        meter = data.get_group(group) if data else None
+        if meter is None:
+            continue
+
+        for counter in SENSOR_COUNTERS:
+            new_uid = f"{meter.id}_{group}_{counter}"
+            # Historical pattern from early releases: "{UnitId}-{Name}_{group}_{counter}"
+            legacy_uid = f"{meter.id}-{meter.name}_{group}_{counter}"
+            if registry.async_get_entity_id(Platform.SENSOR, DOMAIN, new_uid):
+                continue
+            entity_id = registry.async_get_entity_id(
+                Platform.SENSOR, DOMAIN, legacy_uid
+            )
+            if entity_id:
+                _LOGGER.info(
+                    "Migrating unique_id for %s from %s to %s",
+                    entity_id,
+                    legacy_uid,
+                    new_uid,
+                )
+                registry.async_update_entity(entity_id, new_unique_id=new_uid)
