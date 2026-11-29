@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.8] - 2026-11-29
+
+### Fixed
+- Diagnostics always redacts credentials/`unique_id`, including when `runtime_data` is missing (failed or not-ready setup).
+
 ## [0.0.7] - 2026-11-29
 
 ### Fixed

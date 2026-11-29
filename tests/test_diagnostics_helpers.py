@@ -27,6 +27,15 @@ class DiagnosticsSourceTests(unittest.TestCase):
             source,
             r'TO_REDACT\s*=\s*\{[^}]*"unique_id"',
         )
+        # Early return when runtime_data is missing must still redact.
+        self.assertIn(
+            "return async_redact_data(data, TO_REDACT)",
+            source,
+        )
+        none_branch = source.split("if coordinator is None:", 1)[1].split(
+            "# Prefer TimestampDataUpdateCoordinator", 1
+        )[0]
+        self.assertIn("async_redact_data", none_branch)
 
     def test_coordinator_uses_timestamp_base(self) -> None:
         source = COORDINATOR.read_text(encoding="utf-8")

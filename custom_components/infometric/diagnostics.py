@@ -32,7 +32,8 @@ async def async_get_config_entry_diagnostics(
 
     if coordinator is None:
         data["coordinator"] = None
-        return data
+        # Always redact — failed/not-ready setup is a common diagnostics case.
+        return async_redact_data(data, TO_REDACT)
 
     # Prefer TimestampDataUpdateCoordinator's stamp; fall back safely.
     last_success_time = getattr(coordinator, "last_update_success_time", None)
