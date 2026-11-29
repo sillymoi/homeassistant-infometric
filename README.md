@@ -12,17 +12,20 @@ Supports these meter types when present on the account:
 
 For each meter the integration creates three sensors:
 
-* **Total** — cumulative reading (`total_increasing`, Energy-dashboard friendly)
+* **Total** — cumulative reading with `state_class: total_increasing` (Energy-dashboard friendly)
 * **Monthly average**
 * **Monthly prognosis**
 
 Also included:
 
-* UI config flow + options (poll interval)
-* Automatic reauthentication when the password stops working
+* UI config flow with optional entry name
+* **Options flow** to change the poll interval (15 minutes–24 hours; default 60)
+* Automatic reauthentication when credentials stop working
 * Device grouping under one Infometric device
-* Diagnostics (secrets redacted)
-* Install via the Home Assistant **Marketplace** (or HACS on older versions)
+* **Diagnostics** download with credentials redacted (username/password)
+* Entity names via translations (`has_entity_name`); legacy “Infometric Infometric …” registry overrides are cleared on setup
+* Stable entity `unique_id`s based on meter `UnitId` (domain remains `infometric`)
+* Install via Home Assistant **Marketplace** (2026.11+) or **HACS** on older versions
 
 ## Requirements
 
@@ -45,12 +48,10 @@ Since 2026.11, Home Assistant ships a built-in **Marketplace** that replaces HAC
 Or add it yourself:
 
 1. **Settings → Marketplace → Add from link**
-2. Paste `sillymoi/homeassistant-infometric` (or this fork’s GitHub URL)
+2. Paste `sillymoi/homeassistant-infometric`
 3. Install **Home Assistant Infometric**, then restart if prompted
 
 ### HACS (Home Assistant 2026.10 and older)
-
-On older Home Assistant versions, use HACS the same way as before:
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sillymoi&repository=homeassistant-infometric&category=integration)
 
@@ -78,9 +79,18 @@ After setup you can change the poll interval under the integration’s **Configu
 * Updates by [@AndersMarkoff](https://github.com/AndersMarkoff/homeassistant-infometric) (2025)
 * Hardening and modernization by [@spiddeer](https://github.com/spiddeer/homeassistant-infometric) (2025–2026)
 
-## Version history
+## Changelog (short)
 
-See [CHANGELOG.md](CHANGELOG.md).
+| Version | Highlights |
+| --- | --- |
+| **0.0.6** | Diagnostics no longer 500; full credential redaction; clear legacy doubled entity name overrides |
+| **0.0.5** | Options flow (poll interval), reauth, coordinator/`runtime_data`, `total_increasing` totals, Marketplace docs, translations |
+| **0.0.4** | Diagnostics support |
+| **0.0.3** | Hardened auth, UnitId-based unique IDs, device grouping, config-flow improvements |
+| **0.0.2** | HA 2025.5.3 uplift, hot/cold water, HACS |
+| **0.0.1** | Initial release |
+
+Full details: [CHANGELOG.md](CHANGELOG.md).
 
 ## Development
 
