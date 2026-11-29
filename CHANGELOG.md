@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 - Sensors are grouped under a stable device keyed by the config entry unique id.
 - Config flow validates that the account returns at least one meter.
 - API client no longer retries authentication in an infinite loop.
+- Docs prefer the built-in **Marketplace** (HA 2026.11+) over HACS; `hacs.json` remains for Marketplace/catalog metadata.
 
 ### Fixed
 - Diagnostics now read the live coordinator from `entry.runtime_data` (previously looked up entry config dicts and never found meter data).

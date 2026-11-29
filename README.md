@@ -22,7 +22,7 @@ Also included:
 * Automatic reauthentication when the password stops working
 * Device grouping under one Infometric device
 * Diagnostics (secrets redacted)
-* HACS install support
+* Install via the Home Assistant **Marketplace** (or HACS on older versions)
 
 ## Requirements
 
@@ -36,11 +36,23 @@ You can currently have one meter of each type (energy / hot water / cold water).
 
 ## Install
 
-### HACS (preferred)
+### Marketplace (Home Assistant 2026.11+)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?repository=homeassistant-infometric&owner=sillymoi)
+Since 2026.11, Home Assistant ships a built-in **Marketplace** that replaces HACS. The old `hacs.json` file is still what the Marketplace reads.
 
-Or add this repository / the upstream repository as a custom HACS integration repository, then install **Home Assistant Infometric**.
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sillymoi&repository=homeassistant-infometric&category=integration)
+
+Or add it yourself:
+
+1. **Settings → Marketplace → Add from link**
+2. Paste `sillymoi/homeassistant-infometric` (or this fork’s GitHub URL)
+3. Install **Home Assistant Infometric**, then restart if prompted
+
+### HACS (Home Assistant 2026.10 and older)
+
+On older Home Assistant versions, use HACS the same way as before:
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sillymoi&repository=homeassistant-infometric&category=integration)
 
 ### Manual
 
