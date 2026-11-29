@@ -10,7 +10,10 @@ from homeassistant.const import CONF_PASSWORD, CONF_URL, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    TimestampDataUpdateCoordinator,
+    UpdateFailed,
+)
 
 from .const import (
     CONF_SCAN_INTERVAL,
@@ -26,7 +29,7 @@ _LOGGER = logging.getLogger(__name__)
 type InfometricConfigEntry = ConfigEntry[InfometricCoordinator]
 
 
-class InfometricCoordinator(DataUpdateCoordinator[InfometricData]):
+class InfometricCoordinator(TimestampDataUpdateCoordinator[InfometricData]):
     """Fetch Infometric meter data for all sensors."""
 
     config_entry: InfometricConfigEntry

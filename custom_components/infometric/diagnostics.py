@@ -18,7 +18,7 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: InfometricConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
-    coordinator = entry.runtime_data
+    coordinator = getattr(entry, "runtime_data", None)
 
     data: dict[str, Any] = {
         "entry": {
@@ -27,25 +27,38 @@ async def async_get_config_entry_diagnostics(
             "data": async_redact_data(dict(entry.data), TO_REDACT),
             "options": dict(entry.options),
         },
-        "coordinator": {
-            "last_update_success": coordinator.last_update_success,
-            "last_update_time": (
-                coordinator.last_update_time.isoformat()
-                if coordinator.last_update_time
-                else None
-            ),
-            "update_interval_seconds": (
-                coordinator.update_interval.total_seconds()
-                if coordinator.update_interval
-                else None
-            ),
-        },
     }
 
-    if coordinator.data:
+    if coordinator is None:
+        data["coordinator"] = None
+        return data
+
+    # Prefer TimestampDataUpdateCoordinator's stamp; fall back safely.
+    last_success_time = getattr(coordinator, "last_update_success_time", None)
+    update_interval = getattr(coordinator, "update_interval", None)
+
+    data["coordinator"] = {
+        "last_update_success": bool(
+            getattr(coordinator, "last_update_success", False)
+        ),
+        "last_update_success_time": (
+            last_success_time.isoformat() if last_success_time else None
+        ),
+        "update_interval_seconds": (
+            update_interval.total_seconds() if update_interval else None
+        ),
+        "last_exception": (
+            str(coordinator.last_exception)
+            if getattr(coordinator, "last_exception", None)
+            else None
+        ),
+    }
+
+    meters_data = getattr(coordinator, "data", None)
+    if meters_data is not None:
         meters = []
         for meter_type in METER_GROUPS:
-            meter = coordinator.data.get_group(meter_type)
+            meter = meters_data.get_group(meter_type)
             if meter:
                 meters.append(
                     {
@@ -59,4 +72,4 @@ async def async_get_config_entry_diagnostics(
                 )
         data["meters"] = meters
 
-    return data
+    return async_redact_data(data, TO_REDACT)

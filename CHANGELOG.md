@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.6] - 2026-11-29
+
+### Fixed
+- Diagnostics download no longer returns HTTP 500 (`last_update_time` was not a real coordinator attribute). Uses `TimestampDataUpdateCoordinator` + `last_update_success_time`, and redacts credentials in the full payload.
+- Clears legacy entity-registry name overrides that produced “Infometric Infometric …” after `has_entity_name` was enabled.
+
 ## [0.0.5] - 2026-11-29
 
 ### Added

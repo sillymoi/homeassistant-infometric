@@ -70,11 +70,13 @@ class InfometricSensor(
         self._attr_unique_id = f"{prefix}_{group}_{counter}"
         self._attr_translation_key = f"{group}_{counter}"
 
+        # Device title comes from the config entry; entity names come only from
+        # translation_key (no \"Infometric …\" prefix — that caused doubled names).
         device_id = entry.unique_id or entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, device_id)},
             manufacturer=MANUFACTURER,
-            name=entry.title,
+            name=entry.title or "Infometric",
             configuration_url=coordinator.client.base_url,
         )
 

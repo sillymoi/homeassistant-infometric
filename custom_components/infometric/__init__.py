@@ -39,6 +39,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: InfometricConfigEntry) -
     entry.runtime_data = coordinator
 
     await _async_migrate_unique_ids(hass, entry, coordinator.data)
+    await _async_clear_legacy_entity_names(hass, entry)
 
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -83,3 +84,23 @@ async def _async_migrate_unique_ids(
                     new_uid,
                 )
                 registry.async_update_entity(entity_id, new_unique_id=new_uid)
+
+
+async def _async_clear_legacy_entity_names(
+    hass: HomeAssistant, entry: InfometricConfigEntry
+) -> None:
+    """Drop pre-has_entity_name overrides that duplicated the device name.
+
+    Older releases set entity names like \"Infometric total energy\". With
+    ``has_entity_name=True`` HA prepends the device title (\"Infometric\"),
+    producing \"Infometric Infometric …\". Clearing the override restores the
+    translated entity name (e.g. \"El total\").
+    """
+    registry = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if not entity.name:
+            continue
+        if not entity.name.startswith("Infometric"):
+            continue
+        _LOGGER.info("Clearing legacy entity name override on %s", entity.entity_id)
+        registry.async_update_entity(entity.entity_id, name=None)
