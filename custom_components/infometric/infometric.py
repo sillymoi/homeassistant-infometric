@@ -106,8 +106,12 @@ class InfometricClient:
             ) from err
 
         if resp.status in (401, 403):
-            raise InfometricAuthError(
-                f"GetMeasureTypes unauthorized (status {resp.status})"
+            return await self._reauth_once_or_raise(
+                InfometricAuthError(
+                    f"GetMeasureTypes unauthorized (status {resp.status})"
+                ),
+                _retried=_retried,
+                reason=f"HTTP {resp.status}",
             )
 
         if resp.status != 200:
@@ -116,24 +120,34 @@ class InfometricClient:
                 f"GetMeasureTypes failed (status {resp.status}): {body[:120]}"
             )
 
-        data = await resp.json(content_type=None)
+        try:
+            data = await resp.json(content_type=None)
+        except Exception as err:
+            # Stale session often returns an HTML login page instead of JSON.
+            return await self._reauth_once_or_raise(
+                InfometricException(
+                    f"GetMeasureTypes returned non-JSON body: {err}"
+                ),
+                _retried=_retried,
+                reason="non-JSON response",
+            )
 
         # Handle potential error structure {"result": false, "message": "5004"}
         if isinstance(data, dict) and data.get("result") is False:
             code = data.get("message")
-            if not _retried and self._authenticated:
-                _LOGGER.warning(
-                    "Infometric API returned error code %s; attempting re-auth once",
-                    code,
-                )
-                self._authenticated = False
-                await self.authenticate(self._session)
-                return await self.get_meters(_retried=True)
-            raise InfometricAuthError(f"API returned error code {code}")
+            return await self._reauth_once_or_raise(
+                InfometricAuthError(f"API returned error code {code}"),
+                _retried=_retried,
+                reason=f"API error {code}",
+            )
 
         if not isinstance(data, list):
-            raise InfometricException(
-                f"Unexpected GetMeasureTypes payload type: {type(data).__name__}"
+            return await self._reauth_once_or_raise(
+                InfometricException(
+                    f"Unexpected GetMeasureTypes payload type: {type(data).__name__}"
+                ),
+                _retried=_retried,
+                reason="unexpected payload",
             )
 
         meters: list[InfometricMeter] = []
@@ -169,3 +183,20 @@ class InfometricClient:
 
         _LOGGER.debug("Parsed %d Infometric meters", len(meters))
         return meters
+
+    async def _reauth_once_or_raise(
+        self,
+        error: InfometricException,
+        *,
+        _retried: bool,
+        reason: str,
+    ) -> list[InfometricMeter]:
+        """Silently re-login once on a stale session; otherwise raise ``error``."""
+        if _retried or not self._session:
+            raise error
+        _LOGGER.warning(
+            "Infometric session looks stale (%s); attempting re-auth once", reason
+        )
+        self._authenticated = False
+        await self.authenticate(self._session)
+        return await self.get_meters(_retried=True)

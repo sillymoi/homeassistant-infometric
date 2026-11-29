@@ -123,11 +123,13 @@ class InfometricClientTests(unittest.IsolatedAsyncioTestCase):
             await client.get_meters()
         self.assertEqual(session.post.await_count, 4)
 
-    async def test_unexpected_payload_type(self) -> None:
+    async def test_unexpected_payload_type_reauths_once_then_fails(self) -> None:
         session = MagicMock()
         session.post = AsyncMock(
             side_effect=[
                 _response(status=200),
+                _response(status=200, payload={"hello": "world"}),
+                _response(status=200),  # silent re-auth
                 _response(status=200, payload={"hello": "world"}),
             ]
         )
@@ -135,6 +137,38 @@ class InfometricClientTests(unittest.IsolatedAsyncioTestCase):
         await client.authenticate(session)
         with self.assertRaises(InfometricException):
             await client.get_meters()
+        self.assertEqual(session.post.await_count, 4)
+
+    async def test_get_meters_reauths_once_on_http_401(self) -> None:
+        session = MagicMock()
+        session.post = AsyncMock(
+            side_effect=[
+                _response(status=200),  # initial authenticate
+                _response(status=401, text="expired"),
+                _response(status=200),  # silent re-auth
+                _response(
+                    status=200,
+                    payload=[
+                        {
+                            "UnitId": "1",
+                            "UnitLabel": "kWh",
+                            "Name": "El",
+                            "AverageConsumption": 1,
+                            "PrognosConsumption": 2,
+                            "LastOKValues": [
+                                {"SeriesId": 1, "Date": "2025-01-01", "Value": "9"}
+                            ],
+                        }
+                    ],
+                ),
+            ]
+        )
+        client = InfometricClient("https://lgh.infometric.se", "user", "pass")
+        await client.authenticate(session)
+        meters = await client.get_meters()
+        self.assertEqual(len(meters), 1)
+        self.assertEqual(meters[0].last_values[0]["value"], "9")
+        self.assertEqual(session.post.await_count, 4)
 
 
 if __name__ == "__main__":

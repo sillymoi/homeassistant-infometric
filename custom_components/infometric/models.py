@@ -17,7 +17,9 @@ class DataEntry:
 
     id: str
     name: str
-    total: float
+    # None when LastOKValues is missing/invalid — never invent 0.0 for
+    # TOTAL_INCREASING totals (that looks like a meter reset to HA Energy).
+    total: float | None
     monthly_prognosis: float
     monthly_average: float
 
@@ -47,15 +49,7 @@ class InfometricData:
                 meter.name,
             )
 
-            daily = 0.0
-            if meter.last_values:
-                try:
-                    daily_raw = meter.last_values[0].get("value")
-                    daily = (
-                        float(daily_raw) if daily_raw not in (None, "") else 0.0
-                    )
-                except (ValueError, TypeError):
-                    _LOGGER.warning("Invalid daily value for meter %s", meter.id)
+            daily = _parse_total_reading(meter)
             if len(meter.last_values) > 1:
                 _LOGGER.debug(
                     "Meter %s has multiple series values; using first.", meter.id
@@ -92,4 +86,24 @@ class InfometricData:
             return self.hotwater
         if group == GROUP_COLDWATER:
             return self.coldwater
+        return None
+
+
+def _parse_total_reading(meter: InfometricMeter) -> float | None:
+    """Return the cumulative reading, or None if the API gave no usable value."""
+    if not meter.last_values:
+        _LOGGER.warning(
+            "No LastOKValues for meter %s; leaving total unavailable", meter.id
+        )
+        return None
+    try:
+        daily_raw = meter.last_values[0].get("value")
+        if daily_raw in (None, ""):
+            _LOGGER.warning(
+                "Empty daily value for meter %s; leaving total unavailable", meter.id
+            )
+            return None
+        return float(daily_raw)
+    except (ValueError, TypeError):
+        _LOGGER.warning("Invalid daily value for meter %s", meter.id)
         return None

@@ -83,6 +83,7 @@ After setup you can change the poll interval under the integration’s **Configu
 
 | Version | Highlights |
 | --- | --- |
+| **0.0.7** | No false Energy resets on empty readings; silent session re-login; redact `unique_id` in diagnostics; normalize unique_id/URL |
 | **0.0.6** | Diagnostics no longer 500; full credential redaction; clear legacy doubled entity name overrides |
 | **0.0.5** | Options flow (poll interval), reauth, coordinator/`runtime_data`, `total_increasing` totals, Marketplace docs, translations |
 | **0.0.4** | Diagnostics support |

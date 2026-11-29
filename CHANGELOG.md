@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.7] - 2026-11-29
+
+### Fixed
+- Missing/invalid `LastOKValues` no longer become `total=0.0` (sensor stays unavailable instead of looking like a meter reset under `TOTAL_INCREASING`).
+- Stale sessions: silent one-shot re-login on HTTP 401/403, non-JSON/HTML bodies, and unexpected payloads before falling back to reauth.
+- Diagnostics redact config-entry `unique_id` (`username@url`) so dumps don’t leak the account name.
+- Config-entry `unique_id` and stored URL are normalized the same way for migrated and new setups (trailing-slash safe); device identifiers migrate with the unique_id.
+
 ## [0.0.6] - 2026-11-29
 
 ### Fixed

@@ -15,5 +15,10 @@ def normalize_url(url: str) -> str | None:
 
 
 def entry_unique_id(url: str, username: str) -> str:
-    """Build a stable config-entry unique id."""
-    return f"{username.strip().lower()}@{url.lower()}"
+    """Build a stable config-entry unique id.
+
+    Always runs the URL through ``normalize_url`` so migrated entries that
+    still store a trailing slash match new setups.
+    """
+    normalized = normalize_url(url) or url.strip().rstrip("/")
+    return f"{username.strip().lower()}@{normalized.lower()}"

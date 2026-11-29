@@ -51,9 +51,16 @@ class InfometricDataTests(unittest.TestCase):
         self.assertEqual(data.coldwater.total, 4.1)
         self.assertEqual(data.get_group("energy"), data.energy)
 
-    def test_empty_last_values_defaults_total_to_zero(self) -> None:
+    def test_empty_last_values_leaves_total_unavailable(self) -> None:
         data = InfometricData.from_meters(
             [_meter(unit_id="1", name="El", value=None)]
+        )
+        assert data.energy is not None
+        self.assertIsNone(data.energy.total)
+
+    def test_explicit_zero_reading_is_preserved(self) -> None:
+        data = InfometricData.from_meters(
+            [_meter(unit_id="1", name="El", value=0.0)]
         )
         assert data.energy is not None
         self.assertEqual(data.energy.total, 0.0)

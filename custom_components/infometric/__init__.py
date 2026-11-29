@@ -7,26 +7,20 @@ import logging
 from homeassistant.const import CONF_URL, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .const import DOMAIN, METER_GROUPS, PLATFORMS, SENSOR_COUNTERS
 from .coordinator import InfometricConfigEntry, async_create_coordinator
 from .infometric import InfometricAuthError, InfometricException
 from .models import InfometricData
-from .util import entry_unique_id
+from .util import entry_unique_id, normalize_url
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: InfometricConfigEntry) -> bool:
     """Set up Infometric from a config entry."""
-    if not entry.unique_id:
-        hass.config_entries.async_update_entry(
-            entry,
-            unique_id=entry_unique_id(
-                entry.data[CONF_URL], entry.data[CONF_USERNAME]
-            ),
-        )
+    _async_normalize_entry_identity(hass, entry)
 
     try:
         coordinator = await async_create_coordinator(hass, entry)
@@ -54,6 +48,39 @@ async def async_unload_entry(hass: HomeAssistant, entry: InfometricConfigEntry) 
 async def async_reload_entry(hass: HomeAssistant, entry: InfometricConfigEntry) -> None:
     """Reload the config entry when options change."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _async_normalize_entry_identity(
+    hass: HomeAssistant, entry: InfometricConfigEntry
+) -> None:
+    """Align stored URL + unique_id with ``normalize_url`` (trailing-slash safe)."""
+    raw_url = entry.data[CONF_URL]
+    normalized_url = normalize_url(raw_url) or str(raw_url).strip().rstrip("/")
+    desired_uid = entry_unique_id(normalized_url, entry.data[CONF_USERNAME])
+
+    data_updates = None
+    if entry.data.get(CONF_URL) != normalized_url:
+        data_updates = {**entry.data, CONF_URL: normalized_url}
+
+    old_uid = entry.unique_id
+    if old_uid == desired_uid and data_updates is None:
+        return
+
+    update_kwargs: dict = {"unique_id": desired_uid}
+    if data_updates is not None:
+        update_kwargs["data"] = data_updates
+    hass.config_entries.async_update_entry(entry, **update_kwargs)
+
+    if old_uid and old_uid != desired_uid:
+        dev_reg = dr.async_get(hass)
+        device = dev_reg.async_get_device(identifiers={(DOMAIN, old_uid)})
+        if device:
+            _LOGGER.info(
+                "Migrating device identifier from %s to %s", old_uid, desired_uid
+            )
+            dev_reg.async_update_device(
+                device.id, new_identifiers={(DOMAIN, desired_uid)}
+            )
 
 
 async def _async_migrate_unique_ids(

@@ -28,6 +28,12 @@ class UtilTests(unittest.TestCase):
             "user@example.com@https://lgh.infometric.se",
         )
 
+    def test_entry_unique_id_normalizes_trailing_slash(self) -> None:
+        self.assertEqual(
+            entry_unique_id("https://lgh.infometric.se/", "user@example.com"),
+            entry_unique_id("https://lgh.infometric.se", "user@example.com"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

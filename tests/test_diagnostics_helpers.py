@@ -22,6 +22,11 @@ class DiagnosticsSourceTests(unittest.TestCase):
         self.assertIn("last_update_success_time", source)
         self.assertIn("async_redact_data", source)
         self.assertIn("CONF_PASSWORD", source)
+        self.assertIn('"unique_id"', source)
+        self.assertRegex(
+            source,
+            r'TO_REDACT\s*=\s*\{[^}]*"unique_id"',
+        )
 
     def test_coordinator_uses_timestamp_base(self) -> None:
         source = COORDINATOR.read_text(encoding="utf-8")

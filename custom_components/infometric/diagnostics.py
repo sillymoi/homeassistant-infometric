@@ -11,7 +11,8 @@ from homeassistant.core import HomeAssistant
 from .const import METER_GROUPS
 from .coordinator import InfometricConfigEntry
 
-TO_REDACT = {CONF_PASSWORD, CONF_USERNAME}
+# unique_id is username@url — redact it so dumps don't undo username redaction.
+TO_REDACT = {CONF_PASSWORD, CONF_USERNAME, "unique_id"}
 
 
 async def async_get_config_entry_diagnostics(
@@ -24,7 +25,7 @@ async def async_get_config_entry_diagnostics(
         "entry": {
             "title": entry.title,
             "unique_id": entry.unique_id,
-            "data": async_redact_data(dict(entry.data), TO_REDACT),
+            "data": dict(entry.data),
             "options": dict(entry.options),
         },
     }
