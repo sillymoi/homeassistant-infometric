@@ -5,11 +5,13 @@ from __future__ import annotations
 from datetime import timedelta
 import logging
 
+from aiohttp import ClientSession
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_URL, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.update_coordinator import (
     TimestampDataUpdateCoordinator,
     UpdateFailed,
@@ -39,6 +41,7 @@ class InfometricCoordinator(TimestampDataUpdateCoordinator[InfometricData]):
         hass: HomeAssistant,
         config_entry: InfometricConfigEntry,
         client: InfometricClient,
+        session: ClientSession,
     ) -> None:
         """Initialize the coordinator."""
         super().__init__(
@@ -50,18 +53,26 @@ class InfometricCoordinator(TimestampDataUpdateCoordinator[InfometricData]):
             always_update=False,
         )
         self.client = client
+        # Per-entry session so cookie jars are not shared across accounts.
+        self._session = session
 
     async def _async_update_data(self) -> InfometricData:
         """Fetch the latest meter readings."""
         try:
             if not self.client.authenticated:
-                await self.client.authenticate(async_get_clientsession(self.hass))
+                await self.client.authenticate(self._session)
             meters = await self.client.get_meters()
             return InfometricData.from_meters(meters)
         except InfometricAuthError as err:
             raise ConfigEntryAuthFailed("Authentication with Infometric failed") from err
         except InfometricException as err:
             raise UpdateFailed(f"Error communicating with Infometric: {err}") from err
+
+    async def async_shutdown(self) -> None:
+        """Close the private HTTP session when the entry unloads."""
+        await super().async_shutdown()
+        if self._session and not self._session.closed:
+            await self._session.close()
 
 
 def _scan_interval_from_entry(entry: ConfigEntry) -> timedelta:
@@ -85,5 +96,11 @@ async def async_create_coordinator(
         entry.data[CONF_USERNAME],
         entry.data[CONF_PASSWORD],
     )
-    await client.authenticate(async_get_clientsession(hass))
-    return InfometricCoordinator(hass, entry, client)
+    # Private cookie jar per config entry — never share HA's default session.
+    session = async_create_clientsession(hass)
+    try:
+        await client.authenticate(session)
+    except Exception:
+        await session.close()
+        raise
+    return InfometricCoordinator(hass, entry, client, session)

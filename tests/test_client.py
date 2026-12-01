@@ -170,6 +170,27 @@ class InfometricClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(meters[0].last_values[0]["value"], "9")
         self.assertEqual(session.post.await_count, 4)
 
+    async def test_non_json_after_reauth_raises_auth_error(self) -> None:
+        """HTML login page after silent re-login must trigger HA reauth."""
+        session = MagicMock()
+        html1 = _response(status=200, text="<html>login</html>")
+        html1.json = AsyncMock(side_effect=ValueError("Unexpected HTML"))
+        html2 = _response(status=200, text="<html>login</html>")
+        html2.json = AsyncMock(side_effect=ValueError("Unexpected HTML"))
+        session.post = AsyncMock(
+            side_effect=[
+                _response(status=200),  # initial authenticate
+                html1,  # get_meters → HTML
+                _response(status=200),  # silent re-auth (stored password still accepted)
+                html2,  # still HTML / not JSON
+            ]
+        )
+        client = InfometricClient("https://lgh.infometric.se", "user", "pass")
+        await client.authenticate(session)
+        with self.assertRaises(InfometricAuthError):
+            await client.get_meters()
+        self.assertEqual(session.post.await_count, 4)
+
 
 if __name__ == "__main__":
     unittest.main()

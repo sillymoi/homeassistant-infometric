@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.9] - 2026-12-01
+
+### Fixed
+- Non-JSON / HTML responses after a silent re-login raise auth failure so Home Assistant opens reauth (instead of endless `UpdateFailed` retries).
+- Each config entry uses a private aiohttp session / cookie jar (`async_create_clientsession`) so multiple accounts on the same host cannot share cookies.
+
 ## [0.0.8] - 2026-11-29
 
 ### Fixed

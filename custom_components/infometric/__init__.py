@@ -29,7 +29,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: InfometricConfigEntry) -
     except InfometricException as err:
         raise ConfigEntryNotReady(f"Unable to connect to Infometric: {err}") from err
 
-    await coordinator.async_config_entry_first_refresh()
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except Exception:
+        await coordinator.async_shutdown()
+        raise
     entry.runtime_data = coordinator
 
     await _async_migrate_unique_ids(hass, entry, coordinator.data)
@@ -42,7 +46,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: InfometricConfigEntry) -
 
 async def async_unload_entry(hass: HomeAssistant, entry: InfometricConfigEntry) -> bool:
     """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unload_ok:
+        coordinator = getattr(entry, "runtime_data", None)
+        if coordinator is not None:
+            await coordinator.async_shutdown()
+    return unload_ok
 
 
 async def async_reload_entry(hass: HomeAssistant, entry: InfometricConfigEntry) -> None:

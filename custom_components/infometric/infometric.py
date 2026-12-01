@@ -124,8 +124,10 @@ class InfometricClient:
             data = await resp.json(content_type=None)
         except Exception as err:
             # Stale session often returns an HTML login page instead of JSON.
+            # After a silent re-login this must be AuthError so HA opens reauth
+            # (not UpdateFailed, which would keep retrying the old password).
             return await self._reauth_once_or_raise(
-                InfometricException(
+                InfometricAuthError(
                     f"GetMeasureTypes returned non-JSON body: {err}"
                 ),
                 _retried=_retried,

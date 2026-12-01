@@ -129,20 +129,24 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> str | None:
         """Validate credentials against the API. Return an error key or None."""
         client = InfometricClient(url, username, password)
-        session = aiohttp_client.async_get_clientsession(self.hass)
+        # Isolated jar so config/reauth validation cannot reuse another entry's cookies.
+        session = aiohttp_client.async_create_clientsession(self.hass)
         try:
-            await client.authenticate(session)
-            meters = await client.get_meters()
-        except InfometricAuthError:
-            return "auth_failed"
-        except InfometricException:
-            return "cannot_connect"
-        except Exception:  # noqa: BLE001 - surface unexpected API failures
-            return "cannot_connect"
+            try:
+                await client.authenticate(session)
+                meters = await client.get_meters()
+            except InfometricAuthError:
+                return "auth_failed"
+            except InfometricException:
+                return "cannot_connect"
+            except Exception:  # noqa: BLE001 - surface unexpected API failures
+                return "cannot_connect"
 
-        if not meters:
-            return "no_meters"
-        return None
+            if not meters:
+                return "no_meters"
+            return None
+        finally:
+            await session.close()
 
     @staticmethod
     @callback
