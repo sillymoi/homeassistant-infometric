@@ -77,7 +77,7 @@ After setup you can change the poll interval under the integration’s **Configu
 
 * Original integration by [@sillymoi](https://github.com/sillymoi/homeassistant-infometric) (2021)
 * Updates by [@AndersMarkoff](https://github.com/AndersMarkoff/homeassistant-infometric) (2025)
-* Hardening and modernization by [@spiddeer](https://github.com/spiddeer/homeassistant-infometric) (2025–2026)
+* Hardening and modernization by [@spiddeer](https://github.com/sillymoi/homeassistant-infometric) (2025–2026)
 
 ## Changelog (short)
 
