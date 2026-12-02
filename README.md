@@ -1,81 +1,107 @@
 # Home Assistant Infometric Integration
 
-This custom integration is used to import data from Infometric Panorama Home to Home Assistant.
+Custom integration that imports meter data from **Infometric Panorama Home** into Home Assistant.
 
-## Description
+## Features
 
-This custom integration is used to import data from Infometric Panorama Home to Home Assistant. It support 3 type of meters
-* Energy meter
-* Hot water meter
-* Cold water meter
+Supports these meter types when present on the account:
 
-For each meter it will create 3 entities
-* Total
-* Monthly average
-* Monthly prognosis
+* Energy (electricity)
+* Hot water
+* Cold water
 
-## Getting Started
+For each meter the integration creates three sensors:
 
-### Dependencies
+* **Total** — cumulative reading with `state_class: total_increasing` (Energy-dashboard friendly)
+* **Monthly average**
+* **Monthly prognosis**
 
-* Smart meters installed in your apartment connected to Infometric
-* Account to access Panorama Home
+Also included:
+
+* UI config flow with optional entry name
+* **Options flow** to change the poll interval (15 minutes–24 hours; default 60)
+* Automatic reauthentication when credentials stop working
+* Device grouping under one Infometric device
+* **Diagnostics** download with credentials redacted (username/password)
+* Entity names via translations (`has_entity_name`); legacy “Infometric Infometric …” registry overrides are cleared on setup
+* Stable entity `unique_id`s based on meter `UnitId` (domain remains `infometric`)
+* Install via Home Assistant **Marketplace** (2026.11+) or **HACS** on older versions
+
+## Requirements
+
+* Smart meters in your apartment connected to Infometric
+* A Panorama Home account
+* Home Assistant **2025.5.3** or newer
 
 ### Limitations
-You can only have one meter of each type.
 
-### Installing
+You can currently have one meter of each type (energy / hot water / cold water).
 
-Choose one of the two installation options below
+## Install
 
-#### Automatic installation (preferred)
-Install using HACS:
+### Marketplace (Home Assistant 2026.11+)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?repository=homeassistant-infometric&owner=sillymoi)
+Since 2026.11, Home Assistant ships a built-in **Marketplace** that replaces HACS. The old `hacs.json` file is still what the Marketplace reads.
 
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sillymoi&repository=homeassistant-infometric&category=integration)
 
-#### Manual installation
-* Copy all files to homeassistant/custom_components/infometric
-* Restart Home Assistant
+Or add it yourself:
 
-### Initial setup
+1. **Settings → Marketplace → Add from link**
+2. Paste `sillymoi/homeassistant-infometric`
+3. Install **Home Assistant Infometric**, then restart if prompted
 
-Add the integration as any other integration: Settings > Devices & services > Add integration
+### HACS (Home Assistant 2026.10 and older)
 
-You will be requested for 3 things:
-* URL to the Panorama home (usually https://lgh.infometric.se/)
-* Username (usually your email)
-* Password to Panorama Home
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sillymoi&repository=homeassistant-infometric&category=integration)
 
-The name field is if you want to rename the integration something other than Infometric.
+### Manual
+
+1. Copy `custom_components/infometric` into your Home Assistant `config/custom_components/` folder
+2. Restart Home Assistant
+
+## Setup
+
+**Settings → Devices & services → Add integration → Infometric Panorama**
+
+You will be asked for:
+
+* **URL** to Panorama Home (usually `https://lgh.infometric.se/`)
+* **Username** (usually your email)
+* **Password**
+* Optional **name** for the integration entry
+
+After setup you can change the poll interval under the integration’s **Configure** options (default: 60 minutes).
 
 ## Authors
 
-* The main development of this integration is made by @sillymoi in 2021 (https://github.com/sillymoi/homeassistant-infometric)
-* Small updates were done by @AndersMarkoff in 2025
-* Hardening and stability improvments by @spiddeer in 2025
+* Original integration by [@sillymoi](https://github.com/sillymoi/homeassistant-infometric) (2021)
+* Updates by [@AndersMarkoff](https://github.com/AndersMarkoff/homeassistant-infometric) (2025)
+* Hardening and modernization by [@spiddeer](https://github.com/sillymoi/homeassistant-infometric) (2025–2026)
 
+## Changelog (short)
 
-## Version History
-* 0.0.4
-    * Diagnostics support
-* 0.0.3
-    * Hardened authentication and session reuse
-    * Stable unique IDs (UnitId-based) and device grouping
-    * Config flow improvements (duplicate prevention, clearer errors)
-    * More robust parsing & error handling
-    * Adjusted sensor state classes (average/prognosis as measurements)
-    * Added new translation keys
-    * Added constants (`DEFAULT_URL`, `PLATFORMS`)
-* 0.0.2
-    * Small adaptations to the Infometric API
-    * Uplift to home assistant 2025.5.3
-    * Support for hot and cold water
-    * Support of HACS installation
-    * Removal of hardcoded meters
-* 0.0.1
-    * Initial Release
+| Version | Highlights |
+| --- | --- |
+| **0.0.9** | Reauth on HTML/non-JSON after silent re-login; per-entry HTTP session (no shared cookies) |
+| **0.0.8** | Diagnostics always redact credentials even when setup failed / `runtime_data` missing |
+| **0.0.7** | No false Energy resets on empty readings; silent session re-login; redact `unique_id` in diagnostics; normalize unique_id/URL |
+| **0.0.6** | Diagnostics no longer 500; full credential redaction; clear legacy doubled entity name overrides |
+| **0.0.5** | Options flow (poll interval), reauth, coordinator/`runtime_data`, `total_increasing` totals, Marketplace docs, translations |
+| **0.0.4** | Diagnostics support |
+| **0.0.3** | Hardened auth, UnitId-based unique IDs, device grouping, config-flow improvements |
+| **0.0.2** | HA 2025.5.3 uplift, hot/cold water, HACS |
+| **0.0.1** | Initial release |
 
+Full details: [CHANGELOG.md](CHANGELOG.md).
+
+## Development
+
+Run the unit tests (no Home Assistant install required):
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## Acknowledgments
 

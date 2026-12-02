@@ -1,0 +1,83 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Kontot är redan konfigurerat",
+      "reauth_successful": "Återautentisering lyckades"
+    },
+    "error": {
+      "auth_failed": "Autentisering misslyckades. Kontrollera användarnamn och lösenord.",
+      "cannot_connect": "Kunde inte ansluta",
+      "invalid_url": "Ogiltig URL",
+      "no_meters": "Inloggningen lyckades, men inga mätare returnerades för kontot."
+    },
+    "step": {
+      "user": {
+        "title": "Infometric Panorama",
+        "description": "Ange adress och inloggningsuppgifter till Infometric Panorama.",
+        "data": {
+          "url": "URL",
+          "username": "Användarnamn",
+          "password": "Lösenord",
+          "name": "Namn"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Återautentisera Infometric",
+        "description": "Lösenordet för {username} på {url} gäller inte längre. Ange ett nytt lösenord.",
+        "data": {
+          "password": "Lösenord"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Infometric-alternativ",
+        "description": "Hur ofta Home Assistant ska hämta nya avläsningar från Infometric.",
+        "data": {
+          "scan_interval": "Uppdateringsintervall"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "energy_total": {
+        "name": "El total"
+      },
+      "energy_monthly_average": {
+        "name": "El månadsmedel"
+      },
+      "energy_monthly_prognosis": {
+        "name": "El månadsprognos"
+      },
+      "hotwater_total": {
+        "name": "Varmvatten total"
+      },
+      "hotwater_monthly_average": {
+        "name": "Varmvatten månadsmedel"
+      },
+      "hotwater_monthly_prognosis": {
+        "name": "Varmvatten månadsprognos"
+      },
+      "coldwater_total": {
+        "name": "Kallvatten total"
+      },
+      "coldwater_monthly_average": {
+        "name": "Kallvatten månadsmedel"
+      },
+      "coldwater_monthly_prognosis": {
+        "name": "Kallvatten månadsprognos"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Autentisering mot Infometric misslyckades"
+    },
+    "update_failed": {
+      "message": "Fel vid kommunikation med Infometric: {error}"
+    }
+  }
+}
