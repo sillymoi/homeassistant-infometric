@@ -77,12 +77,13 @@ After setup you can change the poll interval under the integration’s **Configu
 
 * Original integration by [@sillymoi](https://github.com/sillymoi/homeassistant-infometric) (2021)
 * Updates by [@AndersMarkoff](https://github.com/AndersMarkoff/homeassistant-infometric) (2025)
-* Hardening and modernization by [@spiddeer](https://github.com/sillymoi/homeassistant-infometric) (2025–2026)
+* Hardening and modernization by [@spiddeer](https://github.com/spiddeer/homeassistant-infometric) (2025–2026)
 
 ## Changelog (short)
 
 | Version | Highlights |
 | --- | --- |
+| **0.0.10** | Local branding |
 | **0.0.9** | Reauth on HTML/non-JSON after silent re-login; per-entry HTTP session (no shared cookies) |
 | **0.0.8** | Diagnostics always redact credentials even when setup failed / `runtime_data` missing |
 | **0.0.7** | No false Energy resets on empty readings; silent session re-login; redact `unique_id` in diagnostics; normalize unique_id/URL |
