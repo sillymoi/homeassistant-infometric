@@ -1,12 +1,12 @@
 {
   "domain": "infometric",
   "name": "Infometric Panorama",
+  "categories": ["energy.meters_monitoring"],
   "codeowners": ["@sillymoi", "@AndersMarkoff", "@spiddeer"],
   "config_flow": true,
   "documentation": "https://github.com/sillymoi/homeassistant-infometric",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/sillymoi/homeassistant-infometric/issues",
   "requirements": [],
-  "version": "0.0.9",
-  "categories": ["energy.meters_monitoring"]
+  "version": "0.0.9"
 }
