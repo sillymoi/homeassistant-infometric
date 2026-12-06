@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.10] - 2026-12-02
+
+### Added
+- Local branding and don't rely on brand repo
+- Categories in manifest
+### Fixed
+- Use latest varsions of python and checkout in test and validation
+
 ## [0.0.9] - 2026-12-01
 
 ### Fixed
